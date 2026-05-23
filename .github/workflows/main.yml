@@ -1,0 +1,33 @@
+name: TightVNC-LocalToNet
+
+on: 
+  workflow_dispatch:
+
+jobs:
+  secure-vnc:
+    runs-on: windows-latest
+
+    steps:
+    - name: Install and Configure TightVNC
+      run: |
+        choco install tightvnc -y --no-progress --install-arguments="SET_USEPASSWORD=1 VALUE_PASSWORD=123 SET_USECONTROL_PASSWORD=1 VALUE_CONTROL_PASSWORD=123"
+        Restart-Service -Name "tvnserver" -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 3
+
+    - name: Run LocalToNet Tunnel
+      shell: cmd
+      run: |
+        echo =======================================================
+        echo СКАЧИВАЕМ И ЗАПУСКАЕМ LOCALTONET...
+        echo =======================================================
+        
+        # Скачиваем виндовый клиент localtonet
+        powershell -Command "Invoke-WebRequest -Uri 'https://localtonet.com/download/localtonet-windows-x64.zip' -OutFile 'ltn.zip'"
+        powershell -Command "Expand-Archive -Path 'ltn.zip' -DestinationPath '.'"
+        
+        # Запускаем туннель для TCP на порт 5900
+        # ЗАМЕНИ ТВОЙ_ТОКЕН_LOCALTONET на свой настоящий токен из панели!
+        start /b localtonet.exe -authtoken ТВОЙ_ТОКЕН_LOCALTONET -protocol tcp -port 5900
+        
+        ping -n 10 127.0.0.1 > nul
+        
